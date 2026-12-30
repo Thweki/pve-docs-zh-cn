@@ -253,6 +253,7 @@ class ExportIntegrationTests(unittest.TestCase):
         self.fonts = font_fixture(self.root)
         assets = self.root / "export-assets"
         (assets / "screen.css").write_text('@font-face{src:url("fonts/bold.otf")}')
+        (assets / "search.js").write_text("// fixture")
         (assets / "offline.js").write_text("// fixture")
         self.docs = self.root / "docs"
         self.docs.mkdir()

@@ -1,4 +1,6 @@
 """HTML export regressions: python3 -m unittest discover -s scripts -p 'test_*.py'."""
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -33,11 +35,13 @@ class HtmlExportTests(unittest.TestCase):
         assets = self.root / "export-assets"
         assets.mkdir()
         (assets / "screen.css").write_text('body { color: black; }')
+        (assets / "search.js").write_text("/* search */")
         (assets / "offline.js").write_text('/* offline */')
         self.fonts = assets / "fonts"
         self.fonts.mkdir()
         for name in ("current.ttf", "removed.otf", "OFL.txt", "OFL-removed.txt"):
             (self.fonts / name).write_text(name)
+        self.write_font_manifest()
         (self.root / "LICENSE").write_text('license')
         (self.root / "LICENSES").mkdir()
         (self.root / "LICENSES/removed.txt").write_text('old license')
@@ -45,6 +49,12 @@ class HtmlExportTests(unittest.TestCase):
         root_patch = patch.object(exporter, "ROOT", self.root)
         root_patch.start()
         self.addCleanup(root_patch.stop)
+
+    def write_font_manifest(self):
+        files = {path.name: {"bytes": path.stat().st_size,
+                             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                 for path in self.fonts.iterdir() if path.name != "FONT-SOURCES.json"}
+        (self.fonts / "FONT-SOURCES.json").write_text(json.dumps({"license": "OFL", "files": files}))
 
     def build(self, output=None, require_fonts=True):
         return exporter.build(self.docs, output or self.output,
@@ -76,6 +86,7 @@ class HtmlExportTests(unittest.TestCase):
         (self.docs / "removed.txt").unlink()
         (self.fonts / "removed.otf").unlink()
         (self.fonts / "OFL-removed.txt").unlink()
+        self.write_font_manifest()
         (self.root / "LICENSES/removed.txt").unlink()
         self.page.write_text('# Chapter\n\n![Current](assets/current.svg)\n')
         self.assert_matches_clean_zip({"assets/removed.svg", "removed.txt", "fonts/removed.otf",

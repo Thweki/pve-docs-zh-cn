@@ -289,7 +289,7 @@ def document(content: str, css: str, extra: str = "", scripts: bool = False) -> 
             f'<meta name="description" content="Proxmox VE {VERSION} 全量简体中文离线文档">'
             f'<title>{TITLE}</title><link rel="stylesheet" href="{css}"></head><body>'
             + extra + f'<main class="book-content" id="book-content">{content}</main>'
-            + ('<script src="offline.js" defer></script>' if scripts else '') + '</body></html>\n')
+            + ('<script src="offline.js" defer></script><script src="search.js" defer></script>' if scripts else '') + '</body></html>\n')
 
 
 def audit_source_content(pages: list[Page], docs: Path) -> dict:
@@ -459,7 +459,7 @@ def _build(docs: Path, output: Path, with_epub: bool, require_fonts: bool) -> di
         raise ValueError("\n".join(errors[:50]))
     source_audit = audit_source_content(pages, docs)
     assets = ROOT / "export-assets"
-    for item in ("screen.css", "offline.js"):
+    for item in ("screen.css", "offline.js", "search.js"):
         shutil.copy2(assets / item, web / item)
     if (docs / "assets").is_dir():
         shutil.copytree(docs / "assets", web / "assets")
@@ -493,12 +493,28 @@ def _build(docs: Path, output: Path, with_epub: bool, require_fonts: bool) -> di
     if (ROOT / "LICENSES").is_dir():
         shutil.copytree(ROOT / "LICENSES", web / "LICENSES")
     content = "\n".join(chapter_html(page) for page in pages)
-    toc = '<aside class="book-sidebar"><a class="book-brand" href="#' + pages[0].key + '">Proxmox VE <span>9.2.13 · 简体中文</span></a><label class="toc-search">筛选目录<input id="toc-filter" type="search" placeholder="章节名称" autocomplete="off"></label><nav aria-label="全书目录"><ol>'
+    toc = '<aside class="book-sidebar"><a class="book-brand" href="#' + pages[0].key + '">Proxmox VE <span>9.2.13 · 简体中文</span></a><button id="open-finder" type="button" hidden>搜索全书 <kbd>/</kbd></button><label class="toc-search">筛选目录<input id="toc-filter" type="search" placeholder="章节名称" autocomplete="off"></label><nav aria-label="全书目录"><ol>'
     for page in pages:
         toc += f'<li data-depth="{page.depth}"><a href="#{page.key}">{html.escape(page.title)}</a></li>'
     toc += '</ol></nav><p class="offline-label">离线全书 · GNU FDL 1.3<br><a href="LICENSE.txt">原始许可证</a></p></aside>'
     controls = '<a class="skip-link" href="#book-content">跳到正文</a><button class="nav-toggle" type="button" aria-label="展开或收起目录" aria-expanded="false">目录</button>'
-    index = document(content, "screen.css", controls + toc, True)
+    finder = """
+    <dialog id="book-finder" aria-labelledby="finder-title">
+      <header><strong id="finder-title">搜索全书</strong><button class="finder-close" aria-label="关闭搜索">关闭</button></header>
+      <input type="search" placeholder="输入章节、参数名或正文关键词" aria-label="搜索全书" autocomplete="off" maxlength="160" autofocus>
+      <div class="finder-row">
+        <div role="group" aria-label="搜索范围" class="finder-filters"></div>
+        <select aria-label="HTTP 方法" hidden>
+          <option value="">所有方法</option>
+          <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
+        </select>
+      </div>
+      <p role="status"></p>
+      <ol aria-label="搜索结果"></ol>
+      <button class="finder-more" hidden>显示更多</button>
+      <footer>↑ ↓ 选择　Enter 跳转　Esc 关闭</footer>
+    </dialog>"""
+    index = document(content, "screen.css", controls + toc + finder, True)
     (web / "index.html").write_text(index, encoding="utf-8")
     export_soup = BeautifulSoup(document(content, "html/screen.css"), "html.parser")
     for nav in export_soup.select(".chapter-nav"):

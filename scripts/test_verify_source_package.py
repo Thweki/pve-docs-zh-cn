@@ -61,11 +61,15 @@ class SourcePackageVerificationTests(unittest.TestCase):
         # Exercise the real ZIP writer without requiring the production maps/fonts.
         with mock.patch.object(package_source, "validate_translations", return_value={}), \
                 mock.patch.object(package_source, "validate_licenses_and_fonts", return_value={}), \
+                mock.patch.object(package_source, "cold_rebuild", return_value={"fixture": True}), \
                 mock.patch.object(package_source, "select_sources", return_value=[source]):
             result = package_source.package(self.root, None, {})
         verified = verifier.verify_package(self.root / result["package"]["path"])
-        self.assertEqual(verified["files_verified"], 1)
-        self.assertEqual(verified["bytes_verified"], 7)
+        # Both the input and the generated rebuild evidence are inventoried.
+        evidence = (self.root / package_source.REBUILD_EVIDENCE).read_bytes()
+        self.assertEqual(json.loads(evidence), {"fixture": True})
+        self.assertEqual(verified["files_verified"], 2)
+        self.assertEqual(verified["bytes_verified"], 7 + len(evidence))
 
     def test_changed_bytes_with_valid_zip_crc_fail_manifest_checksum(self):
         changed = dict(self.files)
