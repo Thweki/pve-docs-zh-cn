@@ -12,3 +12,47 @@ table{border-collapse:collapse;width:100%;margin:1.5em 0;font-size:.88em;table-l
 details{margin:18px 0;border:1px solid var(--line);border-radius:5px;padding:10px 16px}summary{cursor:pointer;color:#315c83;font-weight:700}.details-title{font-weight:700;border-left:3px solid var(--line);padding-left:12px}.chapter-nav{font-size:13px;margin:0 0 30px}.chapter-nav details{background:#f8fafc}.chapter-nav ul{list-style:none;padding-left:0;columns:2;column-gap:25px}.chapter-nav li{break-inside:avoid}.chapter-nav .level-3{padding-left:12px}.chapter-nav .level-4,.chapter-nav .level-5,.chapter-nav .level-6{padding-left:24px}.nav-toggle{display:none}.skip-link{position:fixed;left:310px;top:-80px;padding:8px;background:white;z-index:5}.skip-link:focus{top:8px}
 @media(min-width:1500px){.book-content{padding-left:90px;padding-right:90px;max-width:1500px}}@media(max-width:900px){:root{--sidebar:250px}.book-content{padding:30px}.book-sidebar{padding:22px 15px}.chapter-nav ul{columns:1}}@media(max-width:680px){.book-sidebar{transform:translateX(-100%);z-index:3;width:85vw;max-width:340px;transition:transform .2s}body.nav-open .book-sidebar{transform:translateX(0)}.book-content{margin-left:0;padding:65px 20px 60px}.nav-toggle{display:block;position:fixed;top:12px;right:14px;z-index:4;padding:6px 15px;border:1px solid var(--line);border-radius:5px;background:#fff;color:#183f65;font:inherit}.skip-link{left:10px}h1{font-size:1.7em}pre{font-size:12px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.book-sidebar{transition:none}}@media print{.book-sidebar,.nav-toggle,.skip-link,.chapter-nav,.copy-code{display:none!important}.book-content{margin:0;max-width:none;padding:0}.book-chapter{break-before:page}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}details>*{display:block!important}}
+
+/* Full-book search is confined to the interactive HTML edition. */
+#open-finder, #book-finder button, #book-finder select {
+  font: inherit; border: 1px solid #ccd9e6; border-radius: 8px;
+  padding: 6px 12px; background: white; color: #234667; cursor: pointer;
+}
+#open-finder { width: 100%; margin-bottom: 15px; text-align: left; font-size: 14px; }
+#open-finder kbd { float: right; background: #edf2f7; border-radius: 4px; padding: 0 8px; }
+#book-finder {
+  width: min(760px, 96vw); max-width: 96vw; padding: 20px 24px 14px;
+  border: 1px solid var(--line); border-radius: 18px; color: var(--ink);
+  font: 14px/1.55 "Noto Sans CJK SC", sans-serif; box-shadow: 0 18px 80px #10304540;
+}
+#book-finder[open] { display: flex; flex-direction: column; max-height: 90vh; max-height: 90dvh; }
+#book-finder::backdrop { background: #162e48a8; }
+body:has(#book-finder[open]) { overflow: hidden; }
+#book-finder header, .finder-row, .finder-filters {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+}
+#finder-title { font-size: 18px; }
+#book-finder input {
+  width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; margin: 16px 0 12px;
+  color: var(--ink); border-radius: 8px; border: 1px solid #b9cfe4;
+}
+#book-finder input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#book-finder button[aria-pressed=true] { color: white; background: #175c98; border-color: #175c98; }
+#book-finder [role=status], #book-finder footer { font-size: 13px; color: #53687a; margin: 12px 0; }
+#book-finder footer { margin-bottom: 0; }
+#book-finder ol { list-style: none; padding: 0; margin: 0; overflow-y: auto; overscroll-behavior: contain; }
+#book-finder li { border-top: 1px solid var(--line); margin: 0; }
+#book-finder a { display: block; padding: 13px 10px; outline-offset: -3px; color: #405770; }
+#book-finder a:hover, #book-finder a:focus { background: #edf6ff; text-decoration: none; }
+#book-finder small { color: #526b83; font-size: 12px; }
+#book-finder a strong { display: block; color: #173e63; font-size: 16px; margin: 2px 0; }
+#book-finder a span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#book-finder mark { background: #ffeaac; color: #533400; }
+#book-finder .finder-more { margin-top: 10px; }
+.book-chapter :is(h1,h2,h3,h4,h5,h6):focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media(max-width: 540px) {
+  #book-finder { padding: 12px; }
+  #book-finder button, #book-finder select { padding: 5px 8px; font-size: 13px; }
+  #book-finder footer { display: none; }
+}
+@media print { #book-finder[open] { display: none; } }
